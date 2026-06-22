@@ -1,21 +1,226 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Site - webdev01-team07</title>
-    <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f0f2f5; }
-        .box { text-align: center; padding: 2rem; background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        h1 { color: #333; }
-        p { color: #666; }
-        .team { color: #007acc; font-weight: bold; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>脊椎健康姿勢檢測 | SpinePosture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-    <div class="box">
-        <h1>Hello, <span class="team">Team webdev01-team07</span>!</h1>
-        <p>Start editing <code>index.html</code> to build your website.</p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="logo" aria-label="SpinePosture 首頁">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M24 4C20.5 4 18 7 18 10C18 13.5 20.5 16 24 16C27.5 16 30 13.5 30 10C30 7 27.5 4 24 4Z" fill="#0EA5E9"/>
+          <path d="M20 18H28L26 30H22L20 18Z" fill="#0EA5E9"/>
+          <path d="M18 32C16 32 14 34 14 37C14 40 16 42 19 42C21 42 22 41 24 41C26 41 27 42 29 42C32 42 34 40 34 37C34 34 32 32 30 32C28 32 26 33 24 33C22 33 20 32 18 32Z" fill="#0EA5E9"/>
+        </svg>
+        <span>SpinePosture</span>
+      </a>
+      <nav class="main-nav" aria-label="主要導覽">
+        <a href="#detector">即時檢測</a>
+        <a href="#quiz">自我評量</a>
+        <a href="#about">認識姿勢</a>
+      </nav>
     </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <span class="eyebrow">AI 姿勢分析</span>
+          <h1>檢測脊椎健康姿勢，從日常開始</h1>
+          <p>
+            長時間久坐、低頭滑手機，容易讓脊椎承受過大壓力。使用我們的網頁攝影機即時檢測，
+            或透過簡單問卷快速評估，獲得個人化的姿勢改善建議。
+          </p>
+          <div class="hero-actions">
+            <a href="#detector" class="btn btn-primary">開始即時檢測</a>
+            <a href="#quiz" class="btn btn-secondary">自我評量</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="spine-card">
+            <svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M100 30C100 30 95 50 100 70" stroke="#0EA5E9" stroke-width="6" stroke-linecap="round"/>
+              <path d="M100 70C100 70 105 90 100 110" stroke="#0EA5E9" stroke-width="6" stroke-linecap="round"/>
+              <path d="M100 110C100 110 95 130 100 150" stroke="#0EA5E9" stroke-width="6" stroke-linecap="round"/>
+              <path d="M100 150C100 150 105 170 100 190" stroke="#0EA5E9" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="100" cy="30" r="12" fill="#0EA5E9"/>
+              <path d="M70 90L50 100" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+              <path d="M130 90L150 100" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+              <path d="M75 150L55 160" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+              <path d="M125 150L145 160" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+              <path d="M85 210L70 230" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+              <path d="M115 210L130 230" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="pulse-dot"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section section-muted">
+      <div class="container">
+        <h2 class="section-title">常見的姿勢風險</h2>
+        <div class="risk-grid">
+          <article class="risk-card">
+            <div class="risk-icon" aria-hidden="true">🐢</div>
+            <h3>烏龜頸</h3>
+            <p>頭部過度前伸，頸椎長期處於前彎狀態，容易導致肩頸痠痛與頭痛。</p>
+          </article>
+          <article class="risk-card">
+            <div class="risk-icon" aria-hidden="true">🙇</div>
+            <h3>駝背</h3>
+            <p>胸椎後凸增加，肩膀內縮，影響呼吸深度並增加下背壓力。</p>
+          </article>
+          <article class="risk-card">
+            <div class="risk-icon" aria-hidden="true">↔️</div>
+            <h3>高低肩</h3>
+            <p>兩側肩膀不對稱，可能與骨盆傾斜或肌肉張力不平衡有關。</p>
+          </article>
+          <article class="risk-card">
+            <div class="risk-icon" aria-hidden="true">🪑</div>
+            <h3>久坐傷害</h3>
+            <p>長時間維持同一姿勢，會讓核心肌群無力，增加椎間盤負擔。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="detector" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">即時姿勢檢測</h2>
+          <p class="section-desc">開啟攝影機，讓 AI 分析你的頸部、肩膀與軀幹角度。</p>
+        </div>
+
+        <div class="detector-layout">
+          <div class="camera-wrap">
+            <video id="webcam" class="hidden" autoplay playsinline muted></video>
+            <img id="preview-image" class="preview-image hidden" alt="上傳圖片預覽" />
+            <canvas id="output_canvas"></canvas>
+            <div id="camera-overlay" class="camera-overlay">
+              <p>選擇一種方式開始檢測</p>
+              <div class="overlay-actions">
+                <button id="start-camera" class="btn btn-primary" type="button">開啟攝影機</button>
+                <button id="upload-image-btn" class="btn btn-secondary" type="button">上傳圖片</button>
+              </div>
+              <input id="image-upload" type="file" accept="image/*" class="hidden" />
+            </div>
+            <div id="loading" class="loading hidden">
+              <span class="spinner" aria-hidden="true"></span>
+              <p>正在載入姿勢模型…</p>
+            </div>
+          </div>
+
+          <div class="metrics-panel">
+            <h3>檢測指標</h3>
+            <div class="metric" id="metric-neck">
+              <span class="metric-name">頸部前傾角</span>
+              <span class="metric-value">--°</span>
+              <span class="metric-status">待測</span>
+            </div>
+            <div class="metric" id="metric-shoulders">
+              <span class="metric-name">肩膀傾斜角</span>
+              <span class="metric-value">--°</span>
+              <span class="metric-status">待測</span>
+            </div>
+            <div class="metric" id="metric-trunk">
+              <span class="metric-name">軀幹前傾角</span>
+              <span class="metric-value">--°</span>
+              <span class="metric-status">待測</span>
+            </div>
+            <div class="metric-summary" id="metric-summary">
+              請開啟攝影機以取得分析結果
+            </div>
+            <button id="stop-camera" class="btn btn-secondary" type="button" disabled>關閉攝影機</button>
+          </div>
+        </div>
+
+        <div class="tips-box">
+          <strong>小提醒：</strong>檢測結果僅供日常參考，並非醫療診斷。若有持續疼痛，請諮詢醫師或物理治療師。
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" class="section section-muted">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">姿勢健康自我評量</h2>
+          <p class="section-desc">回答 6 個日常習慣問題，快速了解你的姿勢風險等級。</p>
+        </div>
+
+        <form id="posture-quiz" class="quiz-form" novalidate>
+          <fieldset class="quiz-question">
+            <legend>1. 你每天坐著的時間大約多久？</legend>
+            <label><input type="radio" name="q1" value="0" required /> 少於 4 小時</label>
+            <label><input type="radio" name="q1" value="1" /> 4–7 小時</label>
+            <label><input type="radio" name="q1" value="2" /> 超過 7 小時</label>
+          </fieldset>
+
+          <fieldset class="quiz-question">
+            <legend>2. 使用電腦或手機時，頭部是否經常前傾？</legend>
+            <label><input type="radio" name="q2" value="0" required /> 很少</label>
+            <label><input type="radio" name="q2" value="1" /> 偶爾</label>
+            <label><input type="radio" name="q2" value="2" /> 經常</label>
+          </fieldset>
+
+          <fieldset class="quiz-question">
+            <legend>3. 肩膀或脖子是否經常感到僵硬或痠痛？</legend>
+            <label><input type="radio" name="q3" value="0" required /> 幾乎沒有</label>
+            <label><input type="radio" name="q3" value="1" /> 偶爾</label>
+            <label><input type="radio" name="q3" value="2" /> 經常或每天</label>
+          </fieldset>
+
+          <fieldset class="quiz-question">
+            <legend>4. 你多久起身活動一次？</legend>
+            <label><input type="radio" name="q4" value="0" required /> 每 30–60 分鐘</label>
+            <label><input type="radio" name="q4" value="1" /> 每 1–2 小時</label>
+            <label><input type="radio" name="q4" value="2" /> 很少起身</label>
+          </fieldset>
+
+          <fieldset class="quiz-question">
+            <legend>5. 坐下時是否習慣翹腳或歪一邊？</legend>
+            <label><input type="radio" name="q5" value="0" required /> 很少</label>
+            <label><input type="radio" name="q5" value="1" /> 偶爾</label>
+            <label><input type="radio" name="q5" value="2" /> 經常</label>
+          </fieldset>
+
+          <fieldset class="quiz-question">
+            <legend>6. 一週運動或伸展的頻率？</legend>
+            <label><input type="radio" name="q6" value="0" required /> 3 次以上</label>
+            <label><input type="radio" name="q6" value="1" /> 1–2 次</label>
+            <label><input type="radio" name="q6" value="2" /> 幾乎沒有</label>
+          </fieldset>
+
+          <div class="quiz-actions">
+            <button type="submit" class="btn btn-primary">查看結果</button>
+            <button type="reset" class="btn btn-secondary" id="quiz-reset">重新填寫</button>
+          </div>
+        </form>
+
+        <div id="quiz-result" class="quiz-result hidden" aria-live="polite">
+          <div class="result-badge" id="result-badge">A</div>
+          <h3 id="result-title">你的姿勢風險等級</h3>
+          <p id="result-desc">結果說明</p>
+          <ul id="result-tips"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 SpinePosture. 本網站僅供教育與日常參考，非醫療建議。</p>
+      <p>Made for the coding course project.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
