@@ -1,6 +1,6 @@
 /**
  * SpinePosture - 脊椎健康姿勢檢測
- * 使用 MediaPipe Pose Landmarker 進行即時影像或上傳圖片的姿勢分析，
+ * 使用 MediaPipe Pose Landmarker 進行即時影像或上傳圖片的多人姿勢分析，
  * 並提供日常習慣自我評量問卷。
  */
 
@@ -23,6 +23,11 @@ const metricEls = {
   trunk: document.getElementById('metric-trunk'),
   summary: document.getElementById('metric-summary'),
 };
+const peopleSummaryEl = document.getElementById('people-summary');
+const avatarContainer = document.getElementById('avatar-container');
+const avatarStage = document.getElementById('avatar-stage');
+const avatarTitle = document.getElementById('avatar-title');
+const avatarScore = document.getElementById('avatar-score');
 
 const quizForm = document.getElementById('posture-quiz');
 const quizReset = document.getElementById('quiz-reset');
@@ -36,6 +41,66 @@ let poseLandmarker = null;
 let runningMode = 'IMAGE';
 let webcamRunning = false;
 let lastVideoTime = -1;
+
+// 每個人使用不同顏色繪製
+const POSE_COLORS = [
+  { stroke: '#0EA5E9', fill: '#10B981' },   // 藍線綠點
+  { stroke: '#8B5CF6', fill: '#F59E0B' },   // 紫線橙點
+  { stroke: '#F97316', fill: '#06B6D4' },   // 橙線青點
+  { stroke: '#EC4899', fill: '#84CC16' },   // 粉線綠點
+];
+
+// 脊椎進化論 Avatar
+const AVATARS = {
+  mecha: {
+    title: '科技機甲 · 站姿挺拔',
+    color: '#0EA5E9',
+    svg: `<svg viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mechaBody" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#38BDF8"/>
+          <stop offset="100%" stop-color="#0EA5E9"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="60" cy="12" rx="28" ry="6" fill="none" stroke="#F59E0B" stroke-width="3"/>
+      <circle cx="60" cy="32" r="20" fill="url(#mechaBody)" stroke="#0284C7" stroke-width="3"/>
+      <rect x="44" y="54" width="32" height="72" rx="10" fill="url(#mechaBody)" stroke="#0284C7" stroke-width="3"/>
+      <rect x="49" y="126" width="10" height="62" rx="5" fill="#0EA5E9" stroke="#0284C7" stroke-width="2"/>
+      <rect x="63" y="126" width="10" height="62" rx="5" fill="#0EA5E9" stroke="#0284C7" stroke-width="2"/>
+      <rect x="26" y="58" width="12" height="58" rx="5" fill="#38BDF8" stroke="#0284C7" stroke-width="2" transform="rotate(8 32 58)"/>
+      <rect x="82" y="58" width="12" height="58" rx="5" fill="#38BDF8" stroke="#0284C7" stroke-width="2" transform="rotate(-8 88 58)"/>
+      <path d="M30 40 L20 20" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M90 40 L100 20" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+  },
+  caveman: {
+    title: '現代野人 · 微駝背',
+    color: '#8B5A2B',
+    svg: `<svg viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="62" cy="36" r="19" fill="#D4A373" stroke="#8B5A2B" stroke-width="3"/>
+      <path d="M42 24 Q62 8 82 24" fill="none" stroke="#5D4037" stroke-width="5"/>
+      <path d="M45 58 Q72 68 78 94 L72 134 L50 134 L44 94 Z" fill="#A1887F" stroke="#5D4037" stroke-width="3"/>
+      <rect x="50" y="134" width="10" height="56" rx="4" fill="#6D4C41"/>
+      <rect x="64" y="134" width="10" height="56" rx="4" fill="#6D4C41"/>
+      <rect x="30" y="62" width="10" height="46" rx="4" fill="#D4A373" stroke="#8B5A2B" stroke-width="2" transform="rotate(22 35 62)"/>
+      <rect x="80" y="64" width="10" height="46" rx="4" fill="#D4A373" stroke="#8B5A2B" stroke-width="2" transform="rotate(-18 85 64)"/>
+      <line x1="88" y1="72" x2="100" y2="154" stroke="#5D4037" stroke-width="5" stroke-linecap="round"/>
+    </svg>`,
+  },
+  shrimp: {
+    title: '煮熟的蝦米 · 嚴重前傾',
+    color: '#EF4444',
+    svg: `<svg viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="78" cy="54" r="17" fill="#EF4444" stroke="#B91C1C" stroke-width="3"/>
+      <path d="M78 74 Q100 100 72 132 Q52 154 62 176" fill="none" stroke="#EF4444" stroke-width="20" stroke-linecap="round"/>
+      <path d="M80 84 Q94 110 72 126" fill="none" stroke="#F87171" stroke-width="9" stroke-linecap="round"/>
+      <path d="M74 90 Q58 116 82 132" fill="none" stroke="#F87171" stroke-width="9" stroke-linecap="round"/>
+      <path d="M58 170 L42 194" fill="none" stroke="#B91C1C" stroke-width="8" stroke-linecap="round"/>
+      <path d="M64 174 L74 196" fill="none" stroke="#B91C1C" stroke-width="8" stroke-linecap="round"/>
+      <path d="M86 40 Q100 30 108 45" fill="none" stroke="#FCA5A5" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+  },
+};
 
 // ==========================
 // Utility: vector / geometry
@@ -115,7 +180,7 @@ async function createPoseLandmarker() {
       delegate: 'GPU',
     },
     runningMode: 'IMAGE',
-    numPoses: 1,
+    numPoses: 4,
   };
 
   try {
@@ -251,13 +316,18 @@ async function predictWebcam() {
     const results = poseLandmarker.detectForVideo(video, nowInMs);
     console.log('[SpinePosture] detection results:', results);
 
+    canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+
     if (results.landmarks && results.landmarks.length > 0) {
-      const landmarks = results.landmarks[0];
-      drawLandmarks(landmarks, canvas.width, canvas.height, true);
-      analyzePose(landmarks);
+      const people = results.landmarks.map((landmarks, i) => {
+        drawLandmarks(landmarks, canvas.width, canvas.height, true, i);
+        return analyzePerson(landmarks);
+      });
+      updateMetricsFromPerson(people[0]);
+      updatePeopleSummary(people);
     } else {
-      canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
-      metricEls.summary.textContent = '未偵測到人體，請調整位置讓上半身入鏡。';
+      resetMetrics('未偵測到人體，請調整位置讓上半身入鏡。');
+      peopleSummaryEl.classList.add('hidden');
     }
   } catch (err) {
     console.error('[SpinePosture] detection error:', err);
@@ -341,11 +411,15 @@ function handleImageUpload(event) {
       const results = poseLandmarker.detect(previewImg);
 
       if (results.landmarks && results.landmarks.length > 0) {
-        const landmarks = results.landmarks[0];
-        drawLandmarks(landmarks, w, h, false);
-        analyzePose(landmarks);
+        const people = results.landmarks.map((landmarks, i) => {
+          drawLandmarks(landmarks, w, h, false, i);
+          return analyzePerson(landmarks);
+        });
+        updateMetricsFromPerson(people[0]);
+        updatePeopleSummary(people);
       } else {
         resetMetrics('未偵測到人體，請上傳上半身清晰的圖片。');
+        peopleSummaryEl.classList.add('hidden');
       }
 
       setLoading(false);
@@ -353,9 +427,8 @@ function handleImageUpload(event) {
     } catch (err) {
       console.error('Image analysis error:', err);
       setLoading(false);
-      const detail = err && err.stack ? `${err.message}\n${err.stack}` : err;
       resetMetrics(`圖片分析失敗：${err.message || '請換一張圖片再試。'}`);
-      metricEls.summary.innerHTML += `<br><small style="color:#64748b">技術詳情：${escapeHtml(String(detail)).substring(0, 300)}</small>`;
+      metricEls.summary.innerHTML += `<br><small style="color:#64748b">技術詳情：${escapeHtml(String(err && err.stack ? `${err.message}\n${err.stack}` : err)).substring(0, 300)}</small>`;
       setOverlay('圖片分析失敗，請再試一次。');
     }
   };
@@ -370,9 +443,8 @@ function handleImageUpload(event) {
 // Drawing
 // ==========================
 
-function drawLandmarks(landmarks, width, height, mirror) {
-  canvasCtx.clearRect(0, 0, width, height);
-
+function drawLandmarks(landmarks, width, height, mirror, colorIndex = 0) {
+  const color = POSE_COLORS[colorIndex % POSE_COLORS.length];
   const toCanvasX = (x) => (mirror ? width - x * width : x * width);
   const toCanvasY = (y) => y * height;
 
@@ -383,7 +455,7 @@ function drawLandmarks(landmarks, width, height, mirror) {
     [23, 24],           // 髖部
   ];
 
-  canvasCtx.strokeStyle = '#0EA5E9';
+  canvasCtx.strokeStyle = color.stroke;
   canvasCtx.lineWidth = Math.max(2, Math.round(width / 320));
   canvasCtx.lineCap = 'round';
 
@@ -399,7 +471,7 @@ function drawLandmarks(landmarks, width, height, mirror) {
   });
 
   const keyPoints = [0, 11, 12, 23, 24];
-  canvasCtx.fillStyle = '#10B981';
+  canvasCtx.fillStyle = color.fill;
   keyPoints.forEach((i) => {
     const p = landmarks[i];
     if (isVisible(p)) {
@@ -408,6 +480,30 @@ function drawLandmarks(landmarks, width, height, mirror) {
       canvasCtx.fill();
     }
   });
+
+  // 在鼻子（頭部）上方繪製名稱標籤
+  const nose = landmarks[0];
+  if (isVisible(nose)) {
+    const label = `人物 ${colorIndex + 1}`;
+    const labelX = toCanvasX(nose.x);
+    let labelY = toCanvasY(nose.y) - Math.max(10, width / 80);
+    // 若太靠近頂端，改放在鼻子下方
+    if (nose.y < 0.08) {
+      labelY = toCanvasY(nose.y) + Math.max(20, width / 40);
+    }
+
+    canvasCtx.font = `bold ${Math.max(12, Math.round(width / 45))}px "Noto Sans TC", sans-serif`;
+    canvasCtx.textAlign = 'center';
+    canvasCtx.textBaseline = 'middle';
+
+    // 文字描邊，增加對比度
+    canvasCtx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
+    canvasCtx.lineWidth = Math.max(2, width / 200);
+    canvasCtx.strokeText(label, labelX, labelY);
+
+    canvasCtx.fillStyle = color.stroke;
+    canvasCtx.fillText(label, labelX, labelY);
+  }
 }
 
 // ==========================
@@ -430,50 +526,89 @@ function resetMetrics(summaryText = '請選擇攝影機或上傳圖片以取得�
     statusEl.className = 'metric-status';
   });
   metricEls.summary.textContent = summaryText;
+  peopleSummaryEl.classList.add('hidden');
+  peopleSummaryEl.innerHTML = '';
+  avatarContainer.classList.add('hidden');
+  avatarStage.innerHTML = '';
 }
 
-function analyzePose(landmarks) {
+function analyzePerson(landmarks) {
   const nose = landmarks[0];
   const leftShoulder = landmarks[11];
   const rightShoulder = landmarks[12];
   const leftHip = landmarks[23];
   const rightHip = landmarks[24];
 
-  if (
-    !isVisible(nose) ||
-    !isVisible(leftShoulder) ||
-    !isVisible(rightShoulder) ||
-    !isVisible(leftHip) ||
-    !isVisible(rightHip)
-  ) {
-    metricEls.summary.textContent = '偵測中，請讓上半身完整入鏡。';
-    return;
+  const allVisible =
+    isVisible(nose) &&
+    isVisible(leftShoulder) &&
+    isVisible(rightShoulder) &&
+    isVisible(leftHip) &&
+    isVisible(rightHip);
+
+  if (!allVisible) {
+    return { valid: false, reason: '上半身不完整' };
   }
 
   const shoulderCenter = midpoint(leftShoulder, rightShoulder);
   const hipCenter = midpoint(leftHip, rightHip);
 
-  // 頸部前傾角：鼻子 -> 肩膀中點，與垂直線夾角
+  // 頸部前傾角
   const neckVec = { x: nose.x - shoulderCenter.x, y: nose.y - shoulderCenter.y };
   const neckAngle = angleWithVertical(neckVec);
   const neckStatus = classifyAngle(neckAngle, 12, 20);
-  updateMetric(metricEls.neck, neckAngle, neckStatus);
 
-  // 肩膀傾斜角：雙肩連線與水平線夾角
+  // 肩膀傾斜角
   const shoulderVec = { x: rightShoulder.x - leftShoulder.x, y: rightShoulder.y - leftShoulder.y };
   const shoulderAngle = angleWithHorizontal(shoulderVec);
   const shoulderStatus = classifyAngle(shoulderAngle, 4, 8);
-  updateMetric(metricEls.shoulders, shoulderAngle, shoulderStatus);
 
-  // 軀幹前傾角：臀中點 -> 肩中點，與垂直線夾角
+  // 軀幹前傾角
   const trunkVec = { x: shoulderCenter.x - hipCenter.x, y: shoulderCenter.y - hipCenter.y };
   const trunkAngle = angleWithVertical(trunkVec);
   const trunkStatus = classifyAngle(trunkAngle, 8, 16);
-  updateMetric(metricEls.trunk, trunkAngle, trunkStatus);
 
   const statuses = [neckStatus, shoulderStatus, trunkStatus];
   const badCount = statuses.filter((s) => s.class === 'status-bad').length;
   const warnCount = statuses.filter((s) => s.class === 'status-warn').length;
+
+  let overall;
+  if (badCount > 0) {
+    overall = { label: '警訊', class: 'status-bad' };
+  } else if (warnCount > 0) {
+    overall = { label: '注意', class: 'status-warn' };
+  } else {
+    overall = { label: '良好', class: 'status-good' };
+  }
+
+  return {
+    valid: true,
+    neckAngle,
+    neckStatus,
+    shoulderAngle,
+    shoulderStatus,
+    trunkAngle,
+    trunkStatus,
+    overall,
+  };
+}
+
+function updateMetricsFromPerson(person) {
+  if (!person || !person.valid) {
+    resetMetrics(person && person.reason ? `無法分析：${person.reason}` : '請讓上半身完整入鏡');
+    return;
+  }
+
+  updateMetric(metricEls.neck, person.neckAngle, person.neckStatus);
+  updateMetric(metricEls.shoulders, person.shoulderAngle, person.shoulderStatus);
+  updateMetric(metricEls.trunk, person.trunkAngle, person.trunkStatus);
+
+  const badCount = [person.neckStatus, person.shoulderStatus, person.trunkStatus].filter(
+    (s) => s.class === 'status-bad'
+  ).length;
+  const warnCount = [person.neckStatus, person.shoulderStatus, person.trunkStatus].filter(
+    (s) => s.class === 'status-warn'
+  ).length;
 
   if (badCount > 0) {
     metricEls.summary.innerHTML =
@@ -485,6 +620,64 @@ function analyzePose(landmarks) {
     metricEls.summary.innerHTML =
       '<strong>姿勢良好：</strong>目前上半身排列相當不錯，請繼續保持並記得定時活動！';
   }
+
+  // 更新脊椎進化論 Avatar
+  const score = calculatePostureScore(person);
+  updateAvatar(score);
+}
+
+function calculatePostureScore(person) {
+  // 將三個指標轉換為 0-100 分數後取平均
+  const scoreFor = (status) => {
+    if (status.class === 'status-good') return 100;
+    if (status.class === 'status-warn') return 60;
+    return 20;
+  };
+
+  const neckScore = scoreFor(person.neckStatus);
+  const shoulderScore = scoreFor(person.shoulderStatus);
+  const trunkScore = scoreFor(person.trunkStatus);
+
+  return Math.round((neckScore + shoulderScore + trunkScore) / 3);
+}
+
+function updateAvatar(score) {
+  let key;
+  if (score >= 85) key = 'mecha';
+  else if (score >= 50) key = 'caveman';
+  else key = 'shrimp';
+
+  const avatar = AVATARS[key];
+  avatarStage.innerHTML = avatar.svg;
+  avatarTitle.textContent = avatar.title;
+  avatarTitle.style.color = avatar.color;
+  avatarScore.textContent = `姿勢分數：${score} / 100`;
+  avatarContainer.classList.remove('hidden');
+}
+
+function updatePeopleSummary(people) {
+  if (!people || people.length === 0) {
+    peopleSummaryEl.classList.add('hidden');
+    return;
+  }
+
+  const validPeople = people.filter((p) => p.valid);
+  const total = people.length;
+
+  let html = `<h4>偵測到人數：${total}</h4><div class="people-list">`;
+  people.forEach((person, i) => {
+    const color = POSE_COLORS[i % POSE_COLORS.length];
+    const nameLabel = `<strong style="color:${color.stroke}">人物 ${i + 1}</strong>`;
+    if (!person.valid) {
+      html += `<div class="person-row"><span class="person-dot" style="background:${color.stroke}"></span>${nameLabel}：${person.reason}</div>`;
+      return;
+    }
+    html += `<div class="person-row"><span class="person-dot" style="background:${color.stroke}"></span>${nameLabel}：頸 ${person.neckAngle.toFixed(0)}° / 軀幹 ${person.trunkAngle.toFixed(0)}° <span class="metric-status ${person.overall.class}">${person.overall.label}</span></div>`;
+  });
+  html += '</div>';
+
+  peopleSummaryEl.innerHTML = html;
+  peopleSummaryEl.classList.remove('hidden');
 }
 
 // ==========================
@@ -586,4 +779,3 @@ uploadInput.addEventListener('change', handleImageUpload);
 createPoseLandmarker().catch((err) => {
   console.warn('Background model preload failed:', err);
 });
-
