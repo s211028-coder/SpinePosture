@@ -28,6 +28,7 @@ const avatarContainer = document.getElementById('avatar-container');
 const avatarStage = document.getElementById('avatar-stage');
 const avatarTitle = document.getElementById('avatar-title');
 const avatarScore = document.getElementById('avatar-score');
+const liveBadge = document.getElementById('live-badge');
 
 const quizForm = document.getElementById('posture-quiz');
 const quizReset = document.getElementById('quiz-reset');
@@ -298,6 +299,7 @@ function stopCamera() {
   startBtn.disabled = false;
   uploadBtn.disabled = false;
   stopBtn.disabled = true;
+  if (liveBadge) liveBadge.classList.remove('active');
 
   resetMetrics('請選擇攝影機或上傳圖片以取得分析結果');
 }
@@ -321,7 +323,12 @@ async function predictWebcam() {
     if (results.landmarks && results.landmarks.length > 0) {
       const people = results.landmarks.map((landmarks, i) => {
         drawLandmarks(landmarks, canvas.width, canvas.height, true, i);
-        return analyzePerson(landmarks);
+        const person = analyzePerson(landmarks);
+        if (person.valid) {
+          const score = calculatePostureScore(person);
+          drawScoreBadge(landmarks, score, person.overall, canvas.width, canvas.height, true, i);
+        }
+        return person;
       });
       updateMetricsFromPerson(people[0]);
       updatePeopleSummary(people);
@@ -413,7 +420,12 @@ function handleImageUpload(event) {
       if (results.landmarks && results.landmarks.length > 0) {
         const people = results.landmarks.map((landmarks, i) => {
           drawLandmarks(landmarks, w, h, false, i);
-          return analyzePerson(landmarks);
+          const person = analyzePerson(landmarks);
+          if (person.valid) {
+            const score = calculatePostureScore(person);
+            drawScoreBadge(landmarks, score, person.overall, w, h, false, i);
+          }
+          return person;
         });
         updateMetricsFromPerson(people[0]);
         updatePeopleSummary(people);
@@ -506,6 +518,42 @@ function drawLandmarks(landmarks, width, height, mirror, colorIndex = 0) {
   }
 }
 
+function drawScoreBadge(landmarks, score, overall, width, height, mirror, colorIndex = 0) {
+  const color = POSE_COLORS[colorIndex % POSE_COLORS.length];
+  const toCanvasX = (x) => (mirror ? width - x * width : x * width);
+  const toCanvasY = (y) => y * height;
+
+  const leftShoulder = landmarks[11];
+  const rightShoulder = landmarks[12];
+  if (!isVisible(leftShoulder) || !isVisible(rightShoulder)) return;
+
+  const centerX = toCanvasX((leftShoulder.x + rightShoulder.x) / 2);
+  const centerY = toCanvasY(Math.min(leftShoulder.y, rightShoulder.y)) - Math.max(14, width / 60);
+
+  const label = `${score}分`;
+  const fontSize = Math.max(12, Math.round(width / 50));
+  canvasCtx.font = `bold ${fontSize}px "Noto Sans TC", sans-serif`;
+  canvasCtx.textAlign = 'center';
+  canvasCtx.textBaseline = 'middle';
+
+  const textWidth = canvasCtx.measureText(label).width;
+  const padding = fontSize * 0.5;
+  const badgeW = textWidth + padding * 2;
+  const badgeH = fontSize * 1.6;
+  const badgeX = centerX - badgeW / 2;
+  const badgeY = centerY - badgeH / 2;
+
+  // 徽章背景
+  canvasCtx.fillStyle = color.stroke;
+  canvasCtx.beginPath();
+  canvasCtx.roundRect(badgeX, badgeY, badgeW, badgeH, fontSize * 0.4);
+  canvasCtx.fill();
+
+  // 徽章文字
+  canvasCtx.fillStyle = '#FFFFFF';
+  canvasCtx.fillText(label, centerX, centerY);
+}
+
 // ==========================
 // Analysis
 // ==========================
@@ -515,6 +563,12 @@ function updateMetric(element, value, status) {
   const statusEl = element.querySelector('.metric-status');
   statusEl.textContent = status.label;
   statusEl.className = `metric-status ${status.class}`;
+
+  // 為整張卡片加上對應狀態的顏色
+  element.classList.remove('good', 'warn', 'bad');
+  if (status.class === 'status-good') element.classList.add('good');
+  if (status.class === 'status-warn') element.classList.add('warn');
+  if (status.class === 'status-bad') element.classList.add('bad');
 }
 
 function resetMetrics(summaryText = '請選擇攝影機或上傳圖片以取得分析結果') {
@@ -524,12 +578,14 @@ function resetMetrics(summaryText = '請選擇攝影機或上傳圖片以取得�
     const statusEl = el.querySelector('.metric-status');
     statusEl.textContent = '待測';
     statusEl.className = 'metric-status';
+    el.classList.remove('good', 'warn', 'bad');
   });
   metricEls.summary.textContent = summaryText;
   peopleSummaryEl.classList.add('hidden');
   peopleSummaryEl.innerHTML = '';
   avatarContainer.classList.add('hidden');
   avatarStage.innerHTML = '';
+  if (liveBadge) liveBadge.classList.remove('active');
 }
 
 function analyzePerson(landmarks) {

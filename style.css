@@ -382,71 +382,178 @@ body {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  padding: 1.5rem;
+  padding: 1.25rem;
   box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.metrics-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .metrics-panel h3 {
-  margin: 0 0 1.25rem;
-  font-size: 1.25rem;
+  margin: 0;
+  font-size: 1.15rem;
 }
 
-.metric {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 0.75rem;
+.live-badge {
+  display: none;
   align-items: center;
-  padding: 0.9rem 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.metric:last-of-type {
-  border-bottom: none;
-}
-
-.metric-name {
-  color: var(--color-muted);
-  font-size: 0.95rem;
-}
-
-.metric-value {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  min-width: 48px;
-  text-align: right;
-}
-
-.metric-status {
+  gap: 0.4rem;
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.25rem 0.55rem;
+  color: var(--color-success);
+  background: rgba(16, 185, 129, 0.1);
+  padding: 0.3rem 0.65rem;
+  border-radius: 9999px;
+}
+
+.live-badge.active {
+  display: inline-flex;
+}
+
+.live-badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--color-success);
+  border-radius: 50%;
+  animation: pulse-dot 1.5s infinite;
+}
+
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1rem 0.5rem;
+  background: #F8FAFC;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  text-align: center;
+  transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.metric-card.good {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.metric-card.warn {
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.metric-card.bad {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.06);
+}
+
+.metric-card .metric-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  line-height: 1.1;
+}
+
+.metric-card .metric-name {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.metric-card .metric-status {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
   border-radius: 9999px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 
 .status-good {
-  background: rgba(16, 185, 129, 0.12);
+  background: rgba(16, 185, 129, 0.15);
   color: #047857;
 }
 
 .status-warn {
-  background: rgba(245, 158, 11, 0.12);
+  background: rgba(245, 158, 11, 0.15);
   color: #B45309;
 }
 
 .status-bad {
-  background: rgba(239, 68, 68, 0.12);
+  background: rgba(239, 68, 68, 0.15);
   color: #B91C1C;
 }
 
+.metrics-footer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
 .metric-summary {
-  margin-top: 1.25rem;
   padding: 1rem;
   background: #F1F5F9;
   border-radius: 0.75rem;
   font-size: 0.95rem;
   color: var(--color-muted);
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .metrics-footer {
+    grid-template-columns: 1fr;
+  }
+
+  .metric-card {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+  }
+
+  .metric-card .metric-name {
+    order: 1;
+    font-size: 0.9rem;
+  }
+
+  .metric-card .metric-value {
+    order: 2;
+    font-size: 1.3rem;
+  }
+
+  .metric-card .metric-status {
+    order: 3;
+  }
 }
 
 .people-summary {

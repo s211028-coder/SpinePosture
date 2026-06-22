@@ -119,33 +119,44 @@
           </div>
 
           <div class="metrics-panel">
-            <h3>檢測指標</h3>
+            <div class="metrics-header">
+              <h3>檢測指標</h3>
+              <span class="live-badge" id="live-badge">即時偵測中</span>
+            </div>
+
             <div class="people-summary hidden" id="people-summary"></div>
-            <div class="avatar-container hidden" id="avatar-container">
-              <div class="avatar-stage" id="avatar-stage"></div>
-              <div class="avatar-info">
-                <span class="avatar-title" id="avatar-title">--</span>
-                <span class="avatar-score" id="avatar-score">姿勢分數：--</span>
+
+            <div class="metrics-grid">
+              <div class="metric-card" id="metric-neck">
+                <span class="metric-value">--°</span>
+                <span class="metric-name">頸部前傾角</span>
+                <span class="metric-status">待測</span>
+              </div>
+              <div class="metric-card" id="metric-shoulders">
+                <span class="metric-value">--°</span>
+                <span class="metric-name">肩膀傾斜角</span>
+                <span class="metric-status">待測</span>
+              </div>
+              <div class="metric-card" id="metric-trunk">
+                <span class="metric-value">--°</span>
+                <span class="metric-name">軀幹前傾角</span>
+                <span class="metric-status">待測</span>
               </div>
             </div>
-            <div class="metric" id="metric-neck">
-              <span class="metric-name">頸部前傾角</span>
-              <span class="metric-value">--°</span>
-              <span class="metric-status">待測</span>
+
+            <div class="metrics-footer">
+              <div class="avatar-container hidden" id="avatar-container">
+                <div class="avatar-stage" id="avatar-stage"></div>
+                <div class="avatar-info">
+                  <span class="avatar-title" id="avatar-title">--</span>
+                  <span class="avatar-score" id="avatar-score">姿勢分數：--</span>
+                </div>
+              </div>
+              <div class="metric-summary" id="metric-summary">
+                請開啟攝影機以取得分析結果
+              </div>
             </div>
-            <div class="metric" id="metric-shoulders">
-              <span class="metric-name">肩膀傾斜角</span>
-              <span class="metric-value">--°</span>
-              <span class="metric-status">待測</span>
-            </div>
-            <div class="metric" id="metric-trunk">
-              <span class="metric-name">軀幹前傾角</span>
-              <span class="metric-value">--°</span>
-              <span class="metric-status">待測</span>
-            </div>
-            <div class="metric-summary" id="metric-summary">
-              請開啟攝影機以取得分析結果
-            </div>
+
             <button id="stop-camera" class="btn btn-secondary" type="button" disabled>關閉攝影機</button>
           </div>
         </div>
